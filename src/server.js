@@ -1,336 +1,57 @@
-
 const express = require('express');
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
 
 app.use(express.json());
 
 // =====================================================
+// INGREDIENTES (catálogo completo: de aquí salen los extras)
+// =====================================================
+
+const ingredientes = [
+  { id: 1,  nombre: "Mozzarella",   alergenos: ["Lácteos"] },
+  { id: 2,  nombre: "Tomate",       alergenos: [] },
+  { id: 3,  nombre: "Albahaca",     alergenos: [] },
+  { id: 4,  nombre: "Pepperoni",    alergenos: [] },
+  { id: 5,  nombre: "Gorgonzola",   alergenos: ["Lácteos"] },
+  { id: 6,  nombre: "Parmesano",    alergenos: ["Lácteos"] },
+  { id: 7,  nombre: "Bacon",        alergenos: [] },
+  { id: 8,  nombre: "Huevo",        alergenos: ["Huevo"] },
+  { id: 9,  nombre: "Carne picada", alergenos: [] },
+  { id: 10, nombre: "Pesto",        alergenos: ["Frutos secos"] }
+];
+
+const ing = (...ids) => ids.map(id => ingredientes.find(i => i.id === id));
+
+// =====================================================
 // PRODUCTOS
+// precio = precio base (tamaño MEDIANO). La app calcula el precio final
+// según el tamaño y los ingredientes extra.
+// tipo usa los mismos nombres que el enum TipoProducto de la app.
 // =====================================================
 
 const productos = [
-  // =========================
-  // PIZZAS
-  // =========================
-  {
-    id: 1,
-    tipo: "pizza",
-    nombre: "Pizza Pepperoni",
-    precio: 7.5,
-    size: "PEQUENYA",
-    ingredientes: [
-      { id: 1, nombre: "Queso mozzarella", stock: 0, esVegano: false },
-      { id: 2, nombre: "Pepperoni", stock: 0, esVegano: false },
-      { id: 3, nombre: "Salsa de tomate", stock: 0, esVegano: false },
-      { id: 4, nombre: "Masa de pizza", stock: 0, esVegano: false }
-    ]
-  },
-  {
-    id: 2,
-    tipo: "pizza",
-    nombre: "Pizza Pepperoni",
-    precio: 9,
-    size: "MEDIANA",
-    ingredientes: [
-      { id: 1, nombre: "Queso mozzarella", stock: 0, esVegano: false },
-      { id: 2, nombre: "Pepperoni", stock: 0, esVegano: false },
-      { id: 3, nombre: "Salsa de tomate", stock: 0, esVegano: false },
-      { id: 4, nombre: "Masa de pizza", stock: 0, esVegano: false }
-    ]
-  },
-  {
-    id: 3,
-    tipo: "pizza",
-    nombre: "Pizza Pepperoni",
-    precio: 11,
-    size: "GRANDE",
-    ingredientes: [
-      { id: 1, nombre: "Queso mozzarella", stock: 0, esVegano: false },
-      { id: 2, nombre: "Pepperoni", stock: 0, esVegano: false },
-      { id: 3, nombre: "Salsa de tomate", stock: 0, esVegano: false },
-      { id: 4, nombre: "Masa de pizza", stock: 0, esVegano: false }
-    ]
-  },
-  {
-    id: 4,
-    tipo: "pizza",
-    nombre: "Pizza de Champiñones",
-    precio: 7,
-    size: "PEQUENYA",
-    ingredientes: [
-      { id: 1, nombre: "Queso mozzarella", stock: 0, esVegano: false },
-      { id: 5, nombre: "Champiñones", stock: 0, esVegano: false },
-      { id: 3, nombre: "Salsa de tomate", stock: 0, esVegano: false },
-      { id: 4, nombre: "Masa de pizza", stock: 0, esVegano: false }
-    ]
-  },
-  {
-    id: 5,
-    tipo: "pizza",
-    nombre: "Pizza de Champiñones",
-    precio: 8.5,
-    size: "MEDIANA",
-    ingredientes: [
-      { id: 1, nombre: "Queso mozzarella", stock: 0, esVegano: false },
-      { id: 5, nombre: "Champiñones", stock: 0, esVegano: false },
-      { id: 3, nombre: "Salsa de tomate", stock: 0, esVegano: false },
-      { id: 4, nombre: "Masa de pizza", stock: 0, esVegano: false }
-    ]
-  },
-  {
-    id: 6,
-    tipo: "pizza",
-    nombre: "Pizza de Champiñones",
-    precio: 10.5,
-    size: "GRANDE",
-    ingredientes: [
-      { id: 1, nombre: "Queso mozzarella", stock: 0, esVegano: false },
-      { id: 5, nombre: "Champiñones", stock: 0, esVegano: false },
-      { id: 3, nombre: "Salsa de tomate", stock: 0, esVegano: false },
-      { id: 4, nombre: "Masa de pizza", stock: 0, esVegano: false }
-    ]
-  },
-  {
-    id: 7,
-    tipo: "pizza",
-    nombre: "Pizza Boloñesa",
-    precio: 8.5,
-    size: "PEQUENYA",
-    ingredientes: [
-      { id: 1, nombre: "Queso mozzarella", stock: 0, esVegano: false },
-      { id: 6, nombre: "Salsa boloñesa", stock: 0, esVegano: false },
-      { id: 4, nombre: "Masa de pizza", stock: 0, esVegano: false }
-    ]
-  },
-  {
-    id: 8,
-    tipo: "pizza",
-    nombre: "Pizza Boloñesa",
-    precio: 10,
-    size: "MEDIANA",
-    ingredientes: [
-      { id: 1, nombre: "Queso mozzarella", stock: 0, esVegano: false },
-      { id: 6, nombre: "Salsa boloñesa", stock: 0, esVegano: false },
-      { id: 4, nombre: "Masa de pizza", stock: 0, esVegano: false }
-    ]
-  },
-  {
-    id: 9,
-    tipo: "pizza",
-    nombre: "Pizza Boloñesa",
-    precio: 12,
-    size: "GRANDE",
-    ingredientes: [
-      { id: 1, nombre: "Queso mozzarella", stock: 0, esVegano: false },
-      { id: 6, nombre: "Salsa boloñesa", stock: 0, esVegano: false },
-      { id: 4, nombre: "Masa de pizza", stock: 0, esVegano: false }
-    ]
-  },
-  {
-    id: 10,
-    tipo: "pizza",
-    nombre: "Pizza Cuatro Quesos",
-    precio: 10.5,
-    size: "MEDIANA",
-    ingredientes: [
-      { id: 1, nombre: "Queso mozzarella", stock: 0, esVegano: false },
-      { id: 8, nombre: "Queso parmesano", stock: 0, esVegano: false },
-      { id: 9, nombre: "Queso azul", stock: 0, esVegano: false },
-      { id: 10, nombre: "Queso de cabra", stock: 0, esVegano: false },
-      { id: 4, nombre: "Masa de pizza", stock: 0, esVegano: false }
-    ]
-  },
-  {
-    id: 11,
-    tipo: "pizza",
-    nombre: "Pizza Barbacoa",
-    precio: 10,
-    size: "MEDIANA",
-    ingredientes: [
-      { id: 1, nombre: "Queso mozzarella", stock: 0, esVegano: false },
-      { id: 11, nombre: "Pollo", stock: 0, esVegano: false },
-      { id: 12, nombre: "Salsa barbacoa", stock: 0, esVegano: false },
-      { id: 13, nombre: "Cebolla", stock: 0, esVegano: false },
-      { id: 4, nombre: "Masa de pizza", stock: 0, esVegano: false }
-    ]
-  },
+  // Pizzas
+  { id: 1, nombre: "Margarita",     precio: 8.5,  tipo: "PIZZA",  size: null, ingredientes: ing(1, 2, 3) },
+  { id: 2, nombre: "Pepperoni",     precio: 9.0,  tipo: "PIZZA",  size: null, ingredientes: ing(1, 4) },
+  { id: 3, nombre: "Cuatro Quesos", precio: 10.0, tipo: "PIZZA",  size: null, ingredientes: ing(1, 5, 6) },
 
-  // =========================
-  // BEBIDAS
-  // =========================
-  {
-    id: 12,
-    tipo: "bebida",
-    nombre: "Cola",
-    precio: 1.5,
-    size: "PEQUENYA",
-    ingredientes: []
-  },
-  {
-    id: 13,
-    tipo: "bebida",
-    nombre: "Cola",
-    precio: 2,
-    size: "MEDIANA",
-    ingredientes: []
-  },
-  {
-    id: 14,
-    tipo: "bebida",
-    nombre: "Cola",
-    precio: 2.7,
-    size: "GRANDE",
-    ingredientes: []
-  },
-  {
-    id: 15,
-    tipo: "bebida",
-    nombre: "Naranja",
-    precio: 1.5,
-    size: "PEQUENYA",
-    ingredientes: []
-  },
-  {
-    id: 16,
-    tipo: "bebida",
-    nombre: "Naranja",
-    precio: 2,
-    size: "MEDIANA",
-    ingredientes: []
-  },
-  {
-    id: 17,
-    tipo: "bebida",
-    nombre: "Naranja",
-    precio: 2.7,
-    size: "GRANDE",
-    ingredientes: []
-  },
-  {
-    id: 18,
-    tipo: "bebida",
-    nombre: "Agua",
-    precio: 1,
-    size: "PEQUENYA",
-    ingredientes: []
-  },
-  {
-    id: 19,
-    tipo: "bebida",
-    nombre: "Agua",
-    precio: 1.5,
-    size: "MEDIANA",
-    ingredientes: []
-  },
-  {
-    id: 20,
-    tipo: "bebida",
-    nombre: "Agua",
-    precio: 2.2,
-    size: "GRANDE",
-    ingredientes: []
-  },
-  {
-    id: 21,
-    tipo: "bebida",
-    nombre: "Limón",
-    precio: 1.5,
-    size: "PEQUENYA",
-    ingredientes: []
-  },
-  {
-    id: 22,
-    tipo: "bebida",
-    nombre: "Limón",
-    precio: 2,
-    size: "MEDIANA",
-    ingredientes: []
-  },
-  {
-    id: 23,
-    tipo: "bebida",
-    nombre: "Limón",
-    precio: 2.7,
-    size: "GRANDE",
-    ingredientes: []
-  },
-  {
-    id: 24,
-    tipo: "bebida",
-    nombre: "Té frío",
-    precio: 1.7,
-    size: "PEQUENYA",
-    ingredientes: []
-  },
-  {
-    id: 25,
-    tipo: "bebida",
-    nombre: "Té frío",
-    precio: 2.2,
-    size: "MEDIANA",
-    ingredientes: []
-  },
-  {
-    id: 26,
-    tipo: "bebida",
-    nombre: "Té frío",
-    precio: 2.9,
-    size: "GRANDE",
-    ingredientes: []
-  },
+  // Pastas
+  { id: 4, nombre: "Carbonara",     precio: 9.5,  tipo: "PASTA",  size: null, ingredientes: ing(7, 8, 6) },
+  { id: 5, nombre: "Boloñesa",      precio: 9.0,  tipo: "PASTA",  size: null, ingredientes: ing(9, 2) },
+  { id: 6, nombre: "Pesto",         precio: 8.5,  tipo: "PASTA",  size: null, ingredientes: ing(10, 6) },
 
-  // =========================
-  // PASTAS
-  // =========================
-  {
-    id: 27,
-    tipo: "pasta",
-    nombre: "Pasta Boloñesa",
-    precio: 7.5,
-    size: null,
-    ingredientes: [
-      { id: 6, nombre: "Salsa boloñesa", stock: 0, esVegano: false },
-      { id: 7, nombre: "Masa de pasta", stock: 0, esVegano: false }
-    ]
-  },
-  {
-    id: 28,
-    tipo: "pasta",
-    nombre: "Pasta con Queso",
-    precio: 6.5,
-    size: null,
-    ingredientes: [
-      { id: 1, nombre: "Queso mozzarella", stock: 0, esVegano: false },
-      { id: 7, nombre: "Masa de pasta", stock: 0, esVegano: false }
-    ]
-  },
-  {
-    id: 29,
-    tipo: "pasta",
-    nombre: "Pasta Carbonara",
-    precio: 8,
-    size: null,
-    ingredientes: [
-      { id: 14, nombre: "Bacon", stock: 0, esVegano: false },
-      { id: 15, nombre: "Nata", stock: 0, esVegano: false },
-      { id: 8, nombre: "Queso parmesano", stock: 0, esVegano: false },
-      { id: 7, nombre: "Masa de pasta", stock: 0, esVegano: false }
-    ]
-  },
-  {
-    id: 30,
-    tipo: "pasta",
-    nombre: "Pasta al Pesto",
-    precio: 7.8,
-    size: null,
-    ingredientes: [
-      { id: 16, nombre: "Salsa pesto", stock: 0, esVegano: false },
-      { id: 8, nombre: "Queso parmesano", stock: 0, esVegano: false },
-      { id: 7, nombre: "Masa de pasta", stock: 0, esVegano: false }
-    ]
-  }
+  // Bebidas (sin ingredientes)
+  { id: 7, nombre: "Coca-Cola",     precio: 2.5,  tipo: "BEBIDA", size: null, ingredientes: null },
+  { id: 8, nombre: "Agua",          precio: 1.5,  tipo: "BEBIDA", size: null, ingredientes: null },
+  { id: 9, nombre: "Cerveza",       precio: 3.0,  tipo: "BEBIDA", size: null, ingredientes: null }
 ];
+
+// Obtener ingredientes
+app.get('/ingredientes', (req, res) => {
+  res.status(200).json(ingredientes);
+});
+
 
 // Obtener productos
 app.get('/productos', (req, res) => {
@@ -361,7 +82,9 @@ let siguienteLineaId = 1;
 // Funciones auxiliares
 
 const clientePublico = (cliente) => {
-  return cliente;
+  // No devolvemos nunca la contraseña
+  const { password, ...publico } = cliente;
+  return publico;
 };
 
 const buscarCliente = (id) => {
