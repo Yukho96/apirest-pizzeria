@@ -240,9 +240,49 @@ app.put('/clientes/:clienteId', (req, res) => {
   if (direccion !== undefined) cliente.direccion = direccion;
   if (telefono !== undefined) cliente.telefono = telefono;
   if (email !== undefined) cliente.email = email;
-  if (password !== undefined) cliente.password = password;
+  // La contraseña NO se cambia aquí: solo con PUT /clientes/:clienteId/password,
+  // que exige la contraseña actual.
 
   res.status(200).json(clientePublico(cliente));
+});
+
+// Cambiar la contraseña (exige la contraseña actual).
+// Las contraseñas viajan en el CUERPO de la petición, nunca en la URL.
+// Cuerpo: { "actual": "...", "nueva": "..." }
+app.put('/clientes/:clienteId/password', (req, res) => {
+  const cliente = buscarCliente(req.params.clienteId);
+
+  if (!cliente) {
+    return res.status(404).json({
+      message: 'Cliente no encontrado'
+    });
+  }
+
+  const { actual, nueva } = req.body;
+
+  if (!actual || !nueva) {
+    return res.status(400).json({
+      message: 'Debes indicar la contraseña actual y la nueva'
+    });
+  }
+
+  if (cliente.password !== actual) {
+    return res.status(401).json({
+      message: 'La contraseña actual no es correcta'
+    });
+  }
+
+  if (actual === nueva) {
+    return res.status(400).json({
+      message: 'La nueva contraseña debe ser distinta de la actual'
+    });
+  }
+
+  cliente.password = nueva;
+
+  res.status(200).json({
+    message: 'Contraseña actualizada correctamente'
+  });
 });
 
 
